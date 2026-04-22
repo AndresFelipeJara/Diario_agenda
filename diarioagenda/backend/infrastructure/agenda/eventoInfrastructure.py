@@ -52,3 +52,17 @@ class EventoInfrastructure:
             """)
             conn.execute(query, {"evento_id": evento_id, "usuario_id": usuario_id})
             conn.commit()
+    @staticmethod
+    def actualizar_evento(evento_id: int, usuario_id: int, titulo: str, descripcion: str):
+        with engine.begin() as conn:
+            query = text("""
+                UPDATE eventos
+                SET titulo = :titulo, descripcion = :descripcion
+                WHERE id = :evento_id AND usuario_id = :usuario_id
+            """)
+            conn.execute(query, {
+                "titulo": titulo,
+                "descripcion": descripcion,
+                "evento_id": evento_id,
+                "usuario_id": usuario_id
+            })

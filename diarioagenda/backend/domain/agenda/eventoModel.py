@@ -3,7 +3,7 @@ from datetime import datetime
 
 class EventoModel(BaseModel):
     id: int | None = None
-    titulo: str
-    descripcion: str
-    fecha: datetime
-    usuario_id: int
+    titulo: str | None = None
+    descripcion: str | None = None
+    fecha: datetime  | None = None
+    usuario_id: int | None = None

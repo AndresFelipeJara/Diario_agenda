@@ -3,7 +3,8 @@ import {
   crearEvento,
   obtenerEventos,
   eliminarEvento,
-  obtenerDiasConEventos
+  obtenerDiasConEventos,
+  actualizarEvento
 } from "../../services/api";
 import { useNavigate } from "react-router-dom";
 import "./calendario.css";
@@ -24,6 +25,7 @@ function Calendario() {
   const [guardando, setGuardando] = useState(false);
   const [eventos, setEventos] = useState([]);
   const [diasConEventos, setDiasConEventos] = useState([]);
+  const [eventoEditando, setEventoEditando] = useState(null);
 
   const usuario_id = localStorage.getItem("usuario_id");
   const nombreUsuario = localStorage.getItem("usuario_nombre") || "Usuario";
@@ -48,7 +50,7 @@ function Calendario() {
         fecha.getMonth() + 1
       );
 
-      // 🔥 YA SON NÚMEROS DIRECTOS
+      // Asegurarse de que sea un array de números
       setDiasConEventos(dias || []);
 
     } catch (e) {
@@ -106,6 +108,20 @@ function Calendario() {
     await refrescarEventos(diaSeleccionado);
     await refrescarDias();
   };
+
+  //actualizar evento
+  const guardarEdicion = async () => {
+    if (!eventoEditando || !eventoEditando.titulo?.trim() || !eventoEditando.descripcion?.trim()) return;
+    await actualizarEvento(
+      eventoEditando.id,
+      usuario_id,
+      eventoEditando.titulo,
+      eventoEditando.descripcion
+    );
+    setEventoEditando(null);
+    await refrescarEventos(diaSeleccionado);
+  };
+
 
   // ── Cambiar mes ──
   const irMes = (delta) => {
@@ -251,21 +267,38 @@ function Calendario() {
                     : `${eventos.length} nota${eventos.length > 1 ? "s" : ""}`}
                 </p>
 
-                {eventos.map((ev) => (
-                  <div key={ev.id} className="cal-event-card">
-                    <div className="cal-event-dot" />
-                    <div className="cal-event-content">
-                      <p className="cal-event-title">{ev.titulo}</p>
-                      <p className="cal-event-desc">{ev.descripcion}</p>
+                    {eventos.map((ev) => (
+                    <div key={ev.id} className="cal-event-card">
+                      <div className="cal-event-dot" />
+                      {eventoEditando?.id === ev.id ? (
+                        <div className="cal-event-content">
+                          <input
+                            className="form-input"
+                            value={eventoEditando.titulo}
+                            onChange={(e) => setEventoEditando({ ...eventoEditando, titulo: e.target.value })}
+                          />
+                          <textarea
+                            className="cal-textarea"
+                            value={eventoEditando.descripcion}
+                            onChange={(e) => setEventoEditando({ ...eventoEditando, descripcion: e.target.value })}
+                          />
+                          <div style={{ display: "flex", gap: "8px", marginTop: "6px" }}>
+                            <button className="cal-save-btn" onClick={guardarEdicion}>Guardar</button>
+                            <button className="cal-save-btn" onClick={() => setEventoEditando(null)}>Cancelar</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="cal-event-content">
+                          <p className="cal-event-title">{ev.titulo}</p>
+                          <p className="cal-event-desc">{ev.descripcion}</p>
+                        </div>
+                      )}
+                      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                        <button className="cal-event-delete" onClick={() => setEventoEditando(ev)}>✏️</button>
+                        <button className="cal-event-delete" onClick={() => borrarEvento(ev.id)}>✕</button>
+                      </div>
                     </div>
-                    <button
-                      className="cal-event-delete"
-                      onClick={() => borrarEvento(ev.id)}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
+                  ))}
               </div>
 
               {/* FORM */}

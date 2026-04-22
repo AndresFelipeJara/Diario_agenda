@@ -61,3 +61,16 @@ export const eliminarEvento = async (evento_id, usuario_id) => {
   );
   return response.json();
 };
+
+// ACTUALIZAR EVENTO
+export const actualizarEvento = async (evento_id, usuario_id, titulo, descripcion) => {
+  const response = await fetch(
+    `${API_URL}/eventos/${evento_id}?usuario_id=${usuario_id}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ titulo, descripcion }),
+    }
+  );
+  return response.json();
+};
